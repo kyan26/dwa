@@ -1,0 +1,592 @@
+{% extends "layout/base.html" %}
+
+{% block 'title' %} Add User {% endblock 'title' %}
+
+{% block 'content' %}
+{% load static %}
+{% include "includes/sidebar.html" %}
+{% include "includes/ToastMessage.html" %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap');
+
+  .au-page {
+    font-family: 'Jost', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    background: #0d1117;
+  }
+
+  /* ── Animated background ── */
+  .au-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #0d1117;
+    overflow: hidden;
+  }
+
+  .au-bg::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 65vw;
+    height: 65vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(180,110,60,0.18) 0%, transparent 70%);
+    animation: drift1 18s ease-in-out infinite alternate;
+  }
+
+  .au-bg::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -5%;
+    width: 55vw;
+    height: 55vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(90,60,160,0.16) 0%, transparent 70%);
+    animation: drift2 22s ease-in-out infinite alternate;
+  }
+
+  .au-orb {
+    position: absolute;
+    top: 40%;
+    left: 55%;
+    width: 40vw;
+    height: 40vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(60,140,160,0.1) 0%, transparent 70%);
+    animation: drift3 26s ease-in-out infinite alternate;
+  }
+
+  /* Subtle grid overlay */
+  .au-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  @keyframes drift1 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(4%, 6%) scale(1.1); }
+  }
+  @keyframes drift2 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-5%, -4%) scale(1.08); }
+  }
+  @keyframes drift3 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-3%, 5%) scale(0.92); }
+  }
+
+  /* ── Main layout ── */
+  .au-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Card ── */
+  .au-card {
+    background: rgba(22, 18, 14, 0.72);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    overflow: hidden;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,0.04) inset,
+      0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  /* ── Header ── */
+  .au-header {
+    padding: 2.25rem 2.5rem 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+
+  .au-header-eyebrow {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #c8782a;
+    margin-bottom: 0.5rem;
+  }
+
+  .au-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #f5efe8;
+    margin: 0;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .au-header h1 em {
+    font-style: italic;
+    color: #d08050;
+  }
+
+  .au-header-badge {
+    position: absolute;
+    top: 2rem;
+    right: 2.5rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,120,42,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(200,120,42,0.1);
+  }
+
+  .au-header-badge svg {
+    width: 20px;
+    height: 20px;
+    stroke: #c8782a;
+  }
+
+  /* ── Body ── */
+  .au-body {
+    padding: 2rem 2.5rem 2.5rem;
+  }
+
+  /* ── Section label ── */
+  .au-section {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .au-section-line {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, rgba(200,120,42,0.4), transparent);
+  }
+
+  .au-section-text {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(200,150,100,0.7);
+    white-space: nowrap;
+  }
+
+  /* ── Grid ── */
+  .au-grid-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .au-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .au-field.span2 {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Labels ── */
+  .au-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(200,170,140,0.7);
+  }
+
+  /* ── Inputs ── */
+  .au-input {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #f0e8e0;
+    font-size: 0.875rem;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .au-input::placeholder {
+    color: rgba(200,170,140,0.3);
+  }
+
+  .au-input:focus {
+    border-color: rgba(200,120,42,0.6);
+    background: rgba(200,120,42,0.06);
+    box-shadow: 0 0 0 3px rgba(200,120,42,0.1);
+  }
+
+  .au-input option {
+    background: #1e1812;
+    color: #f0e8e0;
+  }
+
+  .au-input.au-error {
+    border-color: rgba(200,70,70,0.6);
+    box-shadow: 0 0 0 3px rgba(200,70,70,0.08);
+  }
+
+  .au-input.au-valid {
+    border-color: rgba(70,160,100,0.6);
+    box-shadow: 0 0 0 3px rgba(70,160,100,0.08);
+  }
+
+  /* ── Hints ── */
+  .au-hint {
+    font-size: 0.7rem;
+    margin-top: 0.15rem;
+  }
+  .au-hint-error   { color: #e07070; }
+  .au-hint-success { color: #70c090; }
+
+  /* ── Spacer ── */
+  .au-spacer { margin: 1.5rem 0 1.25rem; }
+
+  /* ── Avatar upload ── */
+  .au-avatar-wrap {
+    label {
+      cursor: pointer;
+    }
+  }
+
+  .au-avatar-zone {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 1.5rem;
+  }
+
+  .au-avatar-zone:hover {
+    border-color: rgba(200,120,42,0.5);
+    background: rgba(200,120,42,0.04);
+  }
+
+  .au-avatar-img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(200,120,42,0.3);
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+  }
+
+  .au-avatar-zone:hover .au-avatar-img {
+    border-color: rgba(200,120,42,0.7);
+  }
+
+  .au-avatar-text strong {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #d8c8b8;
+    margin-bottom: 0.2rem;
+  }
+
+  .au-avatar-text span {
+    font-size: 0.72rem;
+    color: rgba(200,170,140,0.5);
+    font-weight: 300;
+  }
+
+  /* ── Submit ── */
+  .au-submit {
+    width: 100%;
+    background: linear-gradient(135deg, #c8622a 0%, #a84e1f 100%);
+    color: #fff;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(200,98,42,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .au-submit:hover:not(:disabled) {
+    box-shadow: 0 6px 28px rgba(200,98,42,0.5);
+    transform: translateY(-1px);
+  }
+
+  .au-submit:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .au-submit:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .au-submit svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .au-grid-fields { grid-template-columns: 1fr; }
+    .au-body, .au-header { padding: 1.5rem; }
+    .au-avatar-zone { flex-direction: column; text-align: center; }
+  }
+</style>
+
+<div class="au-page p-2 sm:ml-64 mt-16 md:mt-14">
+
+  <!-- Animated background -->
+  <div class="au-bg">
+    <div class="au-grid"></div>
+    <div class="au-orb"></div>
+  </div>
+
+  <div class="au-content mx-auto w-full md:w-2/3 mb-10 mt-6">
+    <form action="/users/add" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="au-card">
+
+        <!-- Header -->
+        <div class="au-header">
+          <div class="au-header-eyebrow">User Management</div>
+          <h1>Create <em>New</em> User</h1>
+          <div class="au-header-badge">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM4 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 10.374 21c-2.331 0-4.512-.645-6.374-1.766Z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="au-body">
+
+          <!-- Personal Info -->
+          <div class="au-section">
+            <span class="au-section-text">Personal Information</span>
+            <div class="au-section-line"></div>
+          </div>
+
+          <div class="au-grid-fields">
+            <div class="au-field">
+              <label class="au-label" for="full_name">Full Name</label>
+              <input type="text" class="au-input" name="full_name" id="full_name" placeholder="e.g. Juan Dela Cruz" required />
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="email">Email Address</label>
+              <input type="email" class="au-input" name="email" id="email" placeholder="e.g. juan@email.com" required />
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="gender">Gender</label>
+              <select name="gender" id="gender" class="au-input" required>
+                <option value="">Select Gender</option>
+                {% for gender in genders %}
+                  <option value="{{ gender.gender_id }}">{{ gender.gender }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="birth_date">Birth Date</label>
+              <input type="date" class="au-input" name="birth_date" id="birth_date" required />
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="contact_number">Contact Number</label>
+              <input type="text" class="au-input" name="contact_number" id="contact_number" placeholder="09xx xxx xxxx" required />
+            </div>
+            <div class="au-field span2">
+              <label class="au-label" for="address">Address</label>
+              <input type="text" class="au-input" name="address" id="address" placeholder="Full address" required />
+            </div>
+          </div>
+
+          <!-- Account -->
+          <div class="au-spacer">
+            <div class="au-section">
+              <span class="au-section-text">Account Credentials</span>
+              <div class="au-section-line"></div>
+            </div>
+          </div>
+
+          <div class="au-grid-fields">
+            <div class="au-field span2">
+              <label class="au-label" for="username">Username</label>
+              <input type="text" class="au-input" name="username" id="username" placeholder="Choose a username" required />
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="password">Password</label>
+              <input type="password" class="au-input" name="password" id="password" placeholder="Create a password" required />
+            </div>
+            <div class="au-field">
+              <label class="au-label" for="confirm_password">Confirm Password</label>
+              <input type="password" class="au-input" name="confirm_password" id="confirm_password" placeholder="Re-enter password" required />
+              <p id="password_error"   class="au-hint au-hint-error   hidden">⚠ Passwords do not match.</p>
+              <p id="password_success" class="au-hint au-hint-success hidden">✓ Passwords match!</p>
+            </div>
+          </div>
+
+          <!-- Profile Picture -->
+          <div class="au-spacer">
+            <div class="au-section">
+              <span class="au-section-text">Profile Picture</span>
+              <div class="au-section-line"></div>
+            </div>
+          </div>
+
+          <label for="profile_pic" class="au-avatar-zone">
+            {% if user.profile_pic %}
+              <img src="{{ user.profile_pic.url }}" alt="Profile" id="preview_img" class="au-avatar-img"/>
+            {% else %}
+              <img src="https://api.dicebear.com/7.x/initials/svg?seed=User&backgroundColor=3d2a1a&fontColor=d08050" alt="Upload" id="preview_img" class="au-avatar-img"/>
+            {% endif %}
+            <div class="au-avatar-text">
+              <strong>Click to upload a photo</strong>
+              <span>PNG, JPG or WEBP · Max 2MB</span>
+            </div>
+          </label>
+          <input type="file" name="profile_pic" id="profile_pic" class="hidden" accept="image/*" />
+
+          <!-- Submit -->
+          <button type="submit" class="au-submit" id="submit_btn">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Create User
+          </button>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const password        = document.getElementById('password');
+  const confirmPassword = document.getElementById('confirm_password');
+  const passwordError   = document.getElementById('password_error');
+  const passwordSuccess = document.getElementById('password_success');
+  const submitBtn       = document.getElementById('submit_btn');
+
+  confirmPassword.addEventListener('keyup', function () {
+    if (confirmPassword.value === '') {
+      passwordError.classList.add('hidden');
+      passwordSuccess.classList.add('hidden');
+      confirmPassword.classList.remove('au-error', 'au-valid');
+    } else if (password.value !== confirmPassword.value) {
+      passwordError.classList.remove('hidden');
+      passwordSuccess.classList.add('hidden');
+      confirmPassword.classList.add('au-error');
+      confirmPassword.classList.remove('au-valid');
+      submitBtn.disabled = true;
+    } else {
+      passwordError.classList.add('hidden');
+      passwordSuccess.classList.remove('hidden');
+      confirmPassword.classList.remove('au-error');
+      confirmPassword.classList.add('au-valid');
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('profile_pic').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        document.getElementById('preview_img').src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+
+{% endblock 'content' %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+(edit user)
+
+{% extends "layout/base.html" %}
+
+{% block 'title' %} Edit User Page {% endblock 'title' %}
+
+{% block 'content' %}
+{% include "includes/sidebar.html" %}
+{% include "includes/ToastMessage.html" %}
+<div class="p-2 sm:ml-64 mt-16 md:mt-14">
+  <form action="/users/edit/{{ user.user_id }}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="mx-auto w-full md:w-1/3 mb-2">
+      <label for="user" class="block text-sm font-medium mb-2">Edit Profile</label>
+      <div class='mb-4'>
+            <label for="profile_pic" class="cursor-pointer flex flex-col items-center">
+                {% if user.profile_pic %}
+                    <img src="{{ user.profile_pic.url }}" alt="Current Profile Picture" id="preview_img" class="w-24 h-24 rounded-full object-cover mb-2 border border-gray-300"/>
+                {% else %}
+                    <img src="upload-icon.png" alt="Upload" id="preview_img" class="w-16 h-16 mb-2"/>
+                {% endif %}
+                <span class="text-sm text-gray-500">Click to change photo</span>
+            </label>
+            <input type="file" name="profile_pic" id="profile_pic" class="hidden" accept="image/*" />
+      </div>
+      <div class="flex justify-end">
+        <a href="/users/list" class="bg-white text-sm font-medium text-black px-3 py-2.5 mr-1 rounded-sm shadow-sm cursor-pointer hover:bg-gray-100 hover:outline-none">Back</a>
+        <button type="submit" class="bg-green-600 text-sm font-medium text-white px-3 py-2.5 rounded-sm shadow-sm cursor-pointer hover:bg-green-700 hover:outline-none">Save Profile</button>
+      </div>
+    </div>
+  </form>
+</div>
+<script>
+    document.getElementById('profile_pic').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview_img').src = e.target.result;
+                document.getElementById('preview_img').classList.add('w-24', 'h-24', 'rounded-full', 'object-cover');
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock 'content' %}
